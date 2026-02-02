@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  grade        Int?
+  interests    UserInterest[]
+  attempts     Attempt[]
+  createdAt    DateTime @default(now())
+}
+
+model Interest {
+  id        Int    @id @default(autoincrement())
+  name      String @unique
+  icon      String?
+  examples  Json?  // JSON array of example words like ["football","goalie"]
+  users     UserInterest[]
+}
+
+model UserInterest {
+  id         Int      @id @default(autoincrement())
+  user       User     @relation(fields: [userId], references: [id])
+  userId     Int
+  interest   Interest @relation(fields: [interestId], references: [id])
+  interestId Int
+}
+
+model Problem {
+  id              Int      @id @default(autoincrement())
+  grade           Int
+  skillCategory   String
+  curriculumTag   String?
+  templateText    String
+  tags            Json?
+  difficulty      Int      @default(1)
+  createdAt       DateTime @default(now())
+  attempts        Attempt[]
+}
+
+model Attempt {
+  id              Int      @id @default(autoincrement())
+  user            User     @relation(fields: [userId], references: [id])
+  userId          Int
+  problem         Problem  @relation(fields: [problemId], references: [id])
+  problemId       Int
+  correct         Boolean
+  timeTakenMs     Int?
+  difficultyAtTry Int?
+  createdAt       DateTime @default(now())
+}
+
+model CurriculumStandard {
+  id          Int    @id @default(autoincrement())
+  code        String @unique
+  description String
+  grade       Int
+}
